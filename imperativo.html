@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Imperativo - VaBien Akademi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            color: #ffeb3b;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .timer.warning {
+            color: #ff5722;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin: 5px;
+            text-align: center;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid #4ecdc4;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+        }
+
+        .rule-box {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .question {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .question:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        .option.correct {
+            background: linear-gradient(45deg, #4caf50, #66bb6a);
+            border-color: #4caf50;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(45deg, #f44336, #ef5350);
+            border-color: #f44336;
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            color: #ffffff;
+            font-size: 1em;
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-field.correct {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .input-field.incorrect {
+            border-color: #f44336;
+            background: rgba(244, 67, 54, 0.2);
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #ff6b6b;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .submit-btn, .reset-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover, .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .reset-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff5722);
+        }
+
+        .reset-btn:hover {
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .keyboard-shortcuts {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .score-board {
+                justify-content: center;
+            }
+            
+            .logo {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">VaBien Akademi</div>
+            <h1>Test de Imperativo Español - 30 Preguntas</h1>
+            <div class="timer" id="timer">⏱️ Tiempo: 45:00</div>
+            <div class="score-board">
+                <div class="score-item">
+                    <div>Puntuación</div>
+                    <div id="current-score">0/100</div>
+                </div>
+                <div class="score-item">
+                    <div>Progreso</div>
+                    <div id="progress">0%</div>
+                </div>
+                <div class="score-item">
+                    <div>Respondidas</div>
+                    <div id="answered">0/30</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 1: Imperativo Afirmativo - Verbos Regulares -->
+        <div class="section">
+            <h2 class="section-title">📝 Sección 1: Imperativo Afirmativo - Verbos Regulares (20 puntos)</h2>
+            <div class="rule-box">
+                💡 <strong>Regla:</strong> Para "tú": hablas → habla, trabajas → trabaja, escribes → escribe
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">1. ¡_______ (trabajar-tú)!</div>
+                <input type="text" class="input-field" data-answer="trabaja" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "trabajar" para "tú": "trabaja" (se quita la -s del presente)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">2. ¿Cómo se dice "¡Speak!" (hablar) para "tú"?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">habla</div>
+                    <div class="option" data-answer="incorrect">hables</div>
+                    <div class="option" data-answer="incorrect">hablar</div>
+                    <div class="option" data-answer="incorrect">hablad</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> Imperativo de "tú": "habla" (del presente "tú hablas" sin -s)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">3. Para "vosotros" de "escribir": ¡_______!</div>
+                <input type="text" class="input-field" data-answer="escribid" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> Para "vosotros": infinitivo sin -r + d: "escribir" → "escribid"
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">4. ¡_______ (dormir-tú)!</div>
+                <input type="text" class="input-field" data-answer="duerme" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "duerme" (del presente "tú duermes" sin -s)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">5. Para "usted" de "tomar": "_______ por favor"</div>
+                <input type="text" class="input-field" data-answer="tome" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> Para "usted" se usa subjuntivo presente: "tome"
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 2: Imperativo Afirmativo - Verbos Irregulares -->
+        <div class="section">
+            <h2 class="section-title">⚡ Sección 2: Imperativo Afirmativo - Verbos Irregulares (20 puntos)</h2>
+            <div class="rule-box">
+                💡 <strong>Irregulares importantes:</strong> hacer→haz, tener→ten, ser→sé, ir→ve, decir→di, salir→sal, venir→ven
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">6. ¿Cuál es el imperativo de "hacer" para "tú"?</div>
+                <div class="options">
+                    <div class="option" data-answer="incorrect">hace</div>
+                    <div class="option" data-answer="correct">haz</div>
+                    <div class="option" data-answer="incorrect">hacer</div>
+                    <div class="option" data-answer="incorrect">hagas</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Hacer" es irregular: "haz" (no "hace" sin -s)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">7. ¡_______ (tener-tú) cuidado!</div>
+                <input type="text" class="input-field" data-answer="ten" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Tener" es irregular: "ten"
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">8. ¡_______ (salir-tú) de aquí!</div>
+                <input type="text" class="input-field" data-answer="sal" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Salir" es irregular: "sal"
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">9. ¿Cuál es correcto para "decir" (tú)?</div>
+                <div class="options">
+                    <div class="option" data-answer="correct">di</div>
+                    <div class="option" data-answer="incorrect">dice</div>
+                    <div class="option" data-answer="incorrect">diga</div>
+                    <div class="option" data-answer="incorrect">dices</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Decir" es irregular: "di" (muy corto)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">10. ¡_______ (venir-tú) aquí!</div>
+                <input type="text" class="input-field" data-answer="ven" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Venir" es irregular: "ven"
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 3: Verbos Reflexivos en Imperativo Afirmativo -->
+        <div class="section">
+            <h2 class="section-title">🔄 Sección 3: Verbos Reflexivos - Imperativo Afirmativo (20 puntos)</h2>
+            <div class="rule-box">
+                💡 <strong>Regla:</strong> Los pronombres van detrás: despiértate, levántate, siéntate
+            </div>
+            
+            <div class="question" data-points="4">
+                <div class="question-text">11. ¡_______ (despertarse-tú)!</div>
+                <input type="text" class="input-field" data-answer="despiértate" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Despertarse" para "tú": "despiértate" (con acento)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">12. ¿Cómo se dice "¡Sit down!" (sentarse) para "tú"?</div>
+                <div class="options">
+                    <div class="option" data-answer="incorrect">te sienta</div>
+                    <div class="option" data-answer="correct">siéntate</div>
+                    <div class="option" data-answer="incorrect">sientate</div>
+                    <div class="option" data-answer="incorrect">te sientes</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Sentarse" para "tú": "siéntate" (pronombre detrás, con acento)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">13. ¡_______ (levantarse-tú)!</div>
+                <input type="text" class="input-field" data-answer="levántate" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Levantarse" para "tú": "levántate" (con acento)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">14. Para "vosotros" de "despertarse": ¡_______!</div>
+                <input type="text" class="input-field" data-answer="despertaos" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> Para "vosotros": "despertaos" (se pierde la -d final)
+                </div>
+            </div>
+
+            <div class="question" data-points="4">
+                <div class="question-text">15. ¿Cuál es correcto para "irse" (tú)?</div>
+                <div class="options">
+                    <div class="option" data-answer="incorrect">ve</div>
+                    <div class="option" data-answer="correct">vete</div>
+                    <div class="option" data-answer="incorrect">te vas</div>
+                    <div class="option" data-answer="incorrect">vase</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Irse" para "tú": "vete" (no solo "ve")
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 4: Imperativo con Pronombres -->
+        <div class="section">
+            <h2 class="section-title">👆 Sección 4: Imperativo con Pronombres de Objeto (15 puntos)</h2>
+            <div class="rule-box">
+                💡 <strong>Regla:</strong> En imperativo afirmativo, los pronombres van detrás: dímelo, ponla
+            </div>
+            
+            <div class="question" data-points="3">
+                <div class="question-text">16. ¡_______ (decir-me-lo, tú)! (Tell me it!)</div>
+                <input type="text" class="input-field" data-answer="dímelo" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "di" + "me" + "lo" = "dímelo" (con acento)
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">17. ¡_______ (poner-la, tú)! (Put it!)</div>
+                <input type="text" class="input-field" data-answer="ponla" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "pon" + "la" = "ponla"
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">18. ¡_______ (comprar-los, ustedes)! (Buy them!)</div>
+                <input type="text" class="input-field" data-answer="cómprenlos" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "compren" + "los" = "cómprenlos" (con acento)
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">19. ¿Cómo se dice "Tell him/her!" (decir-le)?</div>
+                <div class="options">
+                    <div class="option" data-answer="incorrect">le di</div>
+                    <div class="option" data-answer="correct">dile</div>
+                    <div class="option" data-answer="incorrect">dile</div>
+                    <div class="option" data-answer="incorrect">di le</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> "di" + "le" = "dile"
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">20. ¡_______ (esperar-me, vosotros)!</div>
+                <input type="text" class="input-field" data-answer="esperadme" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "esperad" + "me" = "esperadme"
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 5: Imperativo Negativo -->
+        <div class="section">
+            <h2 class="section-title">🚫 Sección 5: Imperativo Negativo (15 puntos)</h2>
+            <div class="rule-box">
+                💡 <strong>Regla:</strong> Usa subjuntivo presente precedido de "no": no hables, no escribas, no vengas
+            </div>
+            
+            <div class="question" data-points="3">
+                <div class="question-text">21. ¡_______ (hablar-tú)! (Don't speak!)</div>
+                <input type="text" class="input-field" data-answer="no hables" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> Imperativo negativo usa subjuntivo: "no hables"
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">22. ¿Cuál es correcto para "no escribir" (tú)?</div>
+                <div class="options">
+                    <div class="option" data-answer="incorrect">no escribe</div>
+                    <div class="option" data-answer="correct">no escribas</div>
+                    <div class="option" data-answer="incorrect">no escribes</div>
+                    <div class="option" data-answer="incorrect">no escribir</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> Imperativo negativo: "no escribas" (subjuntivo presente)
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">23. ¡_______ (salir-tú)! (Don't go out!)</div>
+                <input type="text" class="input-field" data-answer="no salgas" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Salir" en negativo: "no salgas" (subjuntivo presente)
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">24. ¡_______ (venir-tú) mañana! (Don't come tomorrow!)</div>
+                <input type="text" class="input-field" data-answer="no vengas" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Venir" en negativo: "no vengas"
+                </div>
+            </div>
+
+            <div class="question" data-points="3">
+                <div class="question-text">25. Para "vosotros" de "trabajar": ¡_______ hoy!</div>
+                <input type="text" class="input-field" data-answer="no trabajéis" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "Trabajar" negativo vosotros: "no trabajéis"
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 6: Imperativo Negativo con Pronombres -->
+        <div class="section">
+            <h2 class="section-title">🚫👆 Sección 6: Imperativo Negativo con Pronombres (10 puntos)</h2>
+            <div class="rule-box">
+                💡 <strong>Regla:</strong> En negativo, los pronombres van DELANTE: no me llames, no lo pongas
+            </div>
+            
+            <div class="question" data-points="2">
+                <div class="question-text">26. ¡_______ (llamar-me, tú)! (Don't call me!)</div>
+                <input type="text" class="input-field" data-answer="no me llames" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> En negativo, pronombre delante: "no me llames"
+                </div>
+            </div>
+
+            <div class="question" data-points="2">
+                <div class="question-text">27. ¡_______ (poner-lo, tú) en la mesa! (Don't put it on the table!)</div>
+                <input type="text" class="input-field" data-answer="no lo pongas" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "No lo pongas" (pronombre delante en negativo)
+                </div>
+            </div>
+
+            <div class="question" data-points="2">
+                <div class="question-text">28. ¿Cuál es correcto para "Don't tell me!"?</div>
+                <div class="options">
+                    <div class="option" data-answer="incorrect">no dime</div>
+                    <div class="option" data-answer="correct">no me digas</div>
+                    <div class="option" data-answer="incorrect">no digas me</div>
+                    <div class="option" data-answer="incorrect">no me dices</div>
+                </div>
+                <div class="explanation">
+                    <strong>Explicación:</strong> En negativo: "no me digas" (subjuntivo + pronombre delante)
+                </div>
+            </div>
+
+            <div class="question" data-points="2">
+                <div class="question-text">29. ¡_______ (comer-lo, tú)! (Don't eat it!)</div>
+                <input type="text" class="input-field" data-answer="no lo comas" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> "No lo comas" (pronombre delante en negativo)
+                </div>
+            </div>
+
+            <div class="question" data-points="2">
+                <div class="question-text">30. ¡_______ (trabajar-ustedes) hoy!</div>
+                <input type="text" class="input-field" data-answer="no trabajen" placeholder="Escribe tu respuesta">
+                <div class="explanation">
+                    <strong>Explicación:</strong> Para "ustedes" en negativo: "no trabajen" (subjuntivo presente)
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <button class="submit-btn" onclick="checkAnswers()">Revisar Respuestas</button>
+            <button class="reset-btn" onclick="resetTest()">Reiniciar Test</button>
+            
+            <div class="results" id="results" style="display: none;">
+                <h3>Resultados del Test</h3>
+                <div id="final-score"></div>
+                <div id="section-scores"></div>
+                <div id="recommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="keyboard-shortcuts">
+        <div><strong>Atajos:</strong></div>
+        <div>Ctrl+Enter: Revisar</div>
+        <div>Ctrl+R: Reiniciar</div>
+    </div>
+
+    <script>
+        // Timer functionality
+        let timeLeft = 45 * 60; // 45 minutes in seconds
+        let timerInterval;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft === 5 * 60) { // 5 minutes warning
+                    showNotification("⚠️ ¡5 minutos restantes!", "warning");
+                }
+                
+                if (timeLeft === 60) { // 1 minute warning
+                    showNotification("🚨 ¡Solo 1 minuto!", "danger");
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmit();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = `⏱️ Tiempo: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 5 * 60) {
+                timerElement.classList.add('warning');
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'warning' ? '#ff9800' : '#f44336'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                font-weight: bold;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Test functionality
+        let userAnswers = {};
+
+        // Initialize test
+        document.addEventListener('DOMContentLoaded', () => {
+            startTimer();
+            setupEventListeners();
+            updateProgress();
+        });
+
+        function setupEventListeners() {
+            // Multiple choice options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', handleOptionClick);
+            });
+
+            // Input fields
+            document.querySelectorAll('.input-field').forEach(input => {
+                input.addEventListener('input', handleInputChange);
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    checkAnswers();
+                } else if (e.ctrlKey && e.key === 'r') {
+                    e.preventDefault();
+                    resetTest();
+                }
+            });
+        }
+
+        function handleOptionClick(e) {
+            const option = e.target;
+            const question = option.closest('.question');
+            const questionId = Array.from(document.querySelectorAll('.question')).indexOf(question);
+            
+            // Remove previous selection
+            question.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            
+            // Add current selection
+            option.classList.add('selected');
+            
+            // Store answer
+            userAnswers[questionId] = option.dataset.answer;
+            updateProgress();
+        }
+
+        function handleInputChange(e) {
+            const input = e.target;
+            const question = input.closest('.question');
+            const questionId = Array.from(document.querySelectorAll('.question')).indexOf(question);
+            
+            userAnswers[questionId] = input.value.trim().toLowerCase();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const totalQuestions = 30;
+            const answeredCount = Object.keys(userAnswers).length;
+            const progressPercentage = Math.round((answeredCount / totalQuestions) * 100);
+            
+            document.getElementById('answered').textContent = `${answeredCount}/${totalQuestions}`;
+            document.getElementById('progress').textContent = `${progressPercentage}%`;
+        }
+
+        function checkAnswers() {
+            clearInterval(timerInterval);
+            
+            let totalScore = 0;
+            let sectionScores = [0, 0, 0, 0, 0, 0]; // Six sections
+            const questions = document.querySelectorAll('.question');
+            
+            questions.forEach((question, index) => {
+                const points = parseInt(question.dataset.points);
+                const sectionIndex = Math.floor(index / 5); // 5 questions per section
+                let isCorrect = false;
+                
+                // Check multiple choice
+                const selectedOption = question.querySelector('.option.selected');
+                if (selectedOption) {
+                    isCorrect = selectedOption.dataset.answer === 'correct';
+                    
+                    // Style all options
+                    question.querySelectorAll('.option').forEach(opt => {
+                        if (opt.dataset.answer === 'correct') {
+                            opt.classList.add('correct');
+                        } else if (opt.classList.contains('selected') && opt.dataset.answer === 'incorrect') {
+                            opt.classList.add('incorrect');
+                        }
+                    });
+                }
+                
+                // Check input fields
+                const inputField = question.querySelector('.input-field');
+                if (inputField) {
+                    const correctAnswer = inputField.dataset.answer.toLowerCase();
+                    const userAnswer = inputField.value.trim().toLowerCase();
+                    
+                    // Handle multiple possible correct answers (separated by |)
+                    const possibleAnswers = correctAnswer.split('|');
+                    isCorrect = possibleAnswers.includes(userAnswer);
+                    
+                    inputField.classList.add(isCorrect ? 'correct' : 'incorrect');
+                }
+                
+                if (isCorrect) {
+                    totalScore += points;
+                    sectionScores[sectionIndex] += points;
+                }
+                
+                // Show explanation
+                const explanation = question.querySelector('.explanation');
+                if (explanation) {
+                    explanation.classList.add('show');
+                }
+            });
+            
+            // Update display
+            document.getElementById('current-score').textContent = `${totalScore}/100`;
+            
+            // Show results
+            showResults(totalScore, sectionScores);
+        }
+
+        function showResults(totalScore, sectionScores) {
+            const resultsDiv = document.getElementById('results');
+            const finalScoreDiv = document.getElementById('final-score');
+            const sectionScoresDiv = document.getElementById('section-scores');
+            const recommendationsDiv = document.getElementById('recommendations');
+            
+            // Final score with color coding
+            let scoreColor = totalScore >= 85 ? '#4caf50' : totalScore >= 70 ? '#ff9800' : '#f44336';
+            finalScoreDiv.innerHTML = `
+                <h2 style="color: ${scoreColor}; margin: 15px 0;">
+                    Puntuación Final: ${totalScore}/100 puntos (${Math.round(totalScore)}%)
+                </h2>
+            `;
+            
+            // Section scores
+            const sectionNames = [
+                'Imperativo Afirmativo - Regulares (20p)',
+                'Imperativo Afirmativo - Irregulares (20p)', 
+                'Verbos Reflexivos Afirmativos (20p)',
+                'Imperativo con Pronombres (15p)',
+                'Imperativo Negativo (15p)',
+                'Imperativo Negativo con Pronombres (10p)'
+            ];
+            
+            const maxScores = [20, 20, 20, 15, 15, 10];
+            
+            let sectionHtml = '<h4>Puntuación por Secciones:</h4>';
+            sectionScores.forEach((score, index) => {
+                const percentage = Math.round((score / maxScores[index]) * 100);
+                sectionHtml += `
+                    <div style="margin: 10px 0; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                        ${sectionNames[index]}: ${score}/${maxScores[index]} (${percentage}%)
+                    </div>
+                `;
+            });
+            sectionScoresDiv.innerHTML = sectionHtml;
+            
+            // Recommendations
+            let recommendations = [];
+            if (totalScore >= 90) {
+                recommendations.push('🎉 ¡Excelente! Dominas el imperativo español perfectamente.');
+            } else if (totalScore >= 80) {
+                recommendations.push('👍 Muy bien. Solo necesitas un poco más de práctica.');
+            } else if (totalScore >= 70) {
+                recommendations.push('📚 Buen trabajo. Repasa los verbos irregulares y pronombres.');
+            } else {
+                recommendations.push('📖 Necesitas estudiar más las reglas del imperativo.');
+            }
+            
+            sectionScores.forEach((score, index) => {
+                const percentage = (score / maxScores[index]) * 100;
+                if (percentage < 70) {
+                    recommendations.push(`⚠️ Refuerza: ${sectionNames[index]}`);
+                }
+            });
+            
+            recommendationsDiv.innerHTML = `
+                <h4>Recomendaciones:</h4>
+                ${recommendations.map(rec => `<div style="margin: 5px 0;">${rec}</div>`).join('')}
+            `;
+            
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function autoSubmit() {
+            showNotification('⏰ ¡Tiempo agotado! Enviando respuestas...', 'danger');
+            setTimeout(() => {
+                checkAnswers();
+            }, 2000);
+        }
+
+        function resetTest() {
+            if (confirm('¿Estás seguro de que quieres reiniciar el test? Se perderán todas las respuestas.')) {
+                location.reload();
+            }
+        }
+
+        // Add some CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
